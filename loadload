@@ -1,0 +1,224 @@
+-- Simple Loader
+-- by .pj94
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+
+-- Wait for player to fully load
+while not player:FindFirstChild("PlayerGui") do
+    task.wait(0.1)
+end
+
+-- Create GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "SimpleLoaderGUI"
+gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- Main frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 340, 0, 200)
+frame.Position = UDim2.new(0.5, -170, 0.5, -100)
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = frame
+
+-- Frame stroke
+local frameStroke = Instance.new("UIStroke")
+frameStroke.Color = Color3.fromRGB(50, 50, 60)
+frameStroke.Thickness = 2
+frameStroke.Parent = frame
+
+-- Top bar
+local topBar = Instance.new("Frame")
+topBar.Size = UDim2.new(1, 0, 0, 40)
+topBar.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+topBar.BorderSizePixel = 0
+topBar.Parent = frame
+
+local topBarCorner = Instance.new("UICorner")
+topBarCorner.CornerRadius = UDim.new(0, 12, 0, 0)
+topBarCorner.Parent = topBar
+
+-- Creator text
+local creator = Instance.new("TextLabel")
+creator.Size = UDim2.new(1, -20, 1, 0)
+creator.Position = UDim2.new(0, 10, 0, 0)
+creator.BackgroundTransparency = 1
+creator.Text = "by .pj94"
+creator.TextColor3 = Color3.fromRGB(180, 180, 190)
+creator.Font = Enum.Font.GothamBold
+creator.TextSize = 16
+creator.TextXAlignment = Enum.TextXAlignment.Left
+creator.Parent = topBar
+
+-- Loading text
+local loadingText = Instance.new("TextLabel")
+loadingText.Size = UDim2.new(1, -20, 0, 30)
+loadingText.Position = UDim2.new(0, 10, 0, 50)
+loadingText.BackgroundTransparency = 1
+loadingText.Text = "Loading script..."
+loadingText.TextColor3 = Color3.fromRGB(230, 230, 240)
+creator.Font = Enum.Font.Gotham
+creator.TextSize = 15
+loadingText.TextXAlignment = Enum.TextXAlignment.Left
+loadingText.Parent = frame
+
+-- Progress percentage
+local progressPercent = Instance.new("TextLabel")
+progressPercent.Size = UDim2.new(1, -20, 0, 25)
+progressPercent.Position = UDim2.new(0, 10, 0, 80)
+progressPercent.BackgroundTransparency = 1
+progressPercent.Text = "0%"
+progressPercent.TextColor3 = Color3.fromRGB(0, 170, 255)
+progressPercent.Font = Enum.Font.GothamBold
+progressPercent.TextSize = 22
+progressPercent.TextXAlignment = Enum.TextXAlignment.Left
+progressPercent.Parent = frame
+
+-- Progress bar background
+local barBG = Instance.new("Frame")
+barBG.Size = UDim2.new(1, -20, 0, 14)
+barBG.Position = UDim2.new(0, 10, 0, 110)
+barBG.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+barBG.BorderSizePixel = 0
+barBG.Parent = frame
+
+local barCorner = Instance.new("UICorner")
+barCorner.CornerRadius = UDim.new(1, 0)
+barCorner.Parent = barBG
+
+-- Progress fill
+local barFill = Instance.new("Frame")
+barFill.Size = UDim2.new(0, 0, 1, 0)
+barFill.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+barFill.BorderSizePixel = 0
+barFill.Parent = barBG
+
+local fillCorner = Instance.new("UICorner")
+fillCorner.CornerRadius = UDim.new(1, 0)
+fillCorner.Parent = barFill
+
+-- Time remaining
+local timeText = Instance.new("TextLabel")
+timeText.Size = UDim2.new(1, -20, 0, 20)
+timeText.Position = UDim2.new(0, 10, 0, 130)
+timeText.BackgroundTransparency = 1
+timeText.Text = "Time remaining: 6:00"
+timeText.TextColor3 = Color3.fromRGB(160, 160, 175)
+timeText.Font = Enum.Font.Gotham
+timeText.TextSize = 12
+timeText.TextXAlignment = Enum.TextXAlignment.Left
+timeText.Parent = frame
+
+-- Activate button
+local activate = Instance.new("TextButton")
+activate.Size = UDim2.new(1, -20, 0, 40)
+activate.Position = UDim2.new(0, 10, 1, -50)
+activate.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+activate.Text = "WAITING..."
+activate.TextColor3 = Color3.fromRGB(130, 130, 140)
+activate.Font = Enum.Font.GothamBold
+activate.TextSize = 16
+activate.AutoButtonColor = false
+activate.Parent = frame
+
+local actCorner = Instance.new("UICorner")
+actCorner.CornerRadius = UDim.new(0, 8)
+actCorner.Parent = activate
+
+print("Loader GUI created successfully!")
+
+-- Variables
+local isLoaded = false
+local startTime = tick()
+
+-- 6 MINUTE LOADING ANIMATION
+task.spawn(function()
+    local totalTime = 360  -- 6 minutes in seconds
+    local steps = 100      -- 100 steps for smooth animation
+    
+    for i = 1, steps do
+        local elapsed = (i / steps) * totalTime
+        local remaining = totalTime - elapsed
+        
+        -- Calculate minutes and seconds
+        local minutes = math.floor(remaining / 60)
+        local seconds = math.floor(remaining % 60)
+        
+        -- Update progress bar
+        TweenService:Create(
+            barFill,
+            TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+            {Size = UDim2.new(i / steps, 0, 1, 0)}
+        ):Play()
+
+        -- Update text
+        progressPercent.Text = math.floor((i / steps) * 100) .. "%"
+        timeText.Text = string.format("Time remaining: %d:%02d", minutes, seconds)
+        
+        -- Wait for next step
+        task.wait(totalTime / steps)
+    end
+    
+    -- Loading complete
+    isLoaded = true
+    loadingText.Text = "Script ready!"
+    progressPercent.Text = "100%"
+    timeText.Text = "Ready to activate"
+    
+    -- Enable activate button
+    activate.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+    activate.TextColor3 = Color3.fromRGB(255, 255, 255)
+    activate.Text = "ACTIVATE SCRIPT"
+    activate.AutoButtonColor = true
+    
+    print("6 minute loading complete! Script ready to activate.")
+end)
+
+-- Error message function
+local function showError(message)
+    activate.Text = message
+    activate.BackgroundColor3 = Color3.fromRGB(255, 80, 80)
+    
+    task.wait(1.5)
+    
+    if isLoaded then
+        activate.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+        activate.Text = "ACTIVATE SCRIPT"
+    else
+        activate.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+        activate.Text = "WAITING..."
+    end
+end
+
+-- Activate button event
+activate.MouseButton1Click:Connect(function()
+    if not isLoaded then
+        showError("PLEASE WAIT!")
+        task.wait(0.3)
+        showError("Script is still loading...")
+    else
+        -- Activate the script
+        loadingText.Text = "Script activated!"
+        progressPercent.Text = "ACTIVE"
+        timeText.Text = "Enjoy!"
+        activate.Text = "✓ ACTIVATED"
+        activate.BackgroundColor3 = Color3.fromRGB(0, 200, 80)
+        
+        print("Script successfully activated!")
+        
+        -- Here you would add your actual script activation code
+        -- Example: loadstring(game:HttpGet("your_script_url"))()
+    end
+end)
+
+print("Loader fully initialized! Starting 6 minute countdown...")
